@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malla Curricular LTEI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- Estilos base de respaldo (si existe styles.css, sus reglas de la malla tendrán prioridad) -->
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 2rem;
+    background-color: #f8fafc;
+    color: #1e293b;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    margin: 0;
+    color: #0f172a;
+  }
+
+  .container {
+    overflow-x: auto;
+    margin-bottom: 2rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 8px;
+    min-width: 1000px;
+  }
+
+  th {
+    background-color: #1e293b;
+    color: #ffffff;
+    padding: 12px 8px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  td {
+    vertical-align: top;
+    width: 12.5%;
+    border-radius: 8px;
+    padding: 0;
+  }
+
+  td.fbc, td.fbp, td.fe, td.foa {
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  td.fbc:hover, td.fbp:hover, td.fe:hover, td.foa:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+  }
+
+  .fbc { background-color: #dbeafe; border-left: 4px solid #2563eb; }
+  .fbp { background-color: #dcfce7; border-left: 4px solid #16a34a; }
+  .fe  { background-color: #fef3c7; border-left: 4px solid #d97706; }
+  .foa { background-color: #f3e8ff; border-left: 4px solid #9333ea; }
+
+  .materia {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+    box-sizing: border-box;
+  }
+
+  .clave {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+
+  .nombre {
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+
+  .creditos {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #334155;
+    text-align: right;
+  }
+
+  .leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: space-between;
+    background: #ffffff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .leyenda-left {
+    flex: 1 1 520px;
+  }
+
+  .leyenda-left h2,
+  .leyenda-right h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+
+  .optativa-item {
+    cursor: pointer;
+    padding: 8px 12px;
+    margin: 6px 0;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.9rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .optativa-item:hover {
+    background-color: #f3e8ff;
+    border-color: #c084fc;
+  }
+
+  .leyenda-right {
+    flex: 0 1 280px;
+  }
+
+  .leyenda-right ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+  }
+
+  .leyenda-right li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .leyenda-right li span {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border-left: none;
+  }
+</style>
+
+<link rel="stylesheet" href="styles.css">
+
+<!-- Estilos del cuadro emergente (Modal de NRCs) -->
+<style>
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+
+  .modal-overlay.activo {
+    display: flex;
+  }
+
+  .modal-contenido {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    font-family: 'Inter', sans-serif;
+    animation: modalEntrada 0.18s ease-out;
+  }
+
+  @keyframes modalEntrada {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .modal-cerrar {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: none;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    color: #64748b;
+    padding: 4px;
+  }
+
+  .modal-cerrar:hover {
+    color: #0f172a;
+  }
+
+  .modal-clave {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #dbeafe;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  #modalTitulo {
+    font-size: 1.05rem;
+    line-height: 1.35;
+    margin: 10px 0 14px;
+    color: #0f172a;
+    padding-right: 20px;
+  }
+
+  .modal-subtitulo {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #475569;
+    margin: 0 0 10px;
+  }
+
+  #listaNRC {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  #listaNRC li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #0f172a;
+  }
+
+  #listaNRC li.sin-nrc {
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: #475569;
+    line-height: 1.4;
+  }
+
+  .btn-copiar {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.15s ease;
+  }
+
+  .btn-copiar:hover {
+    background: #1d4ed8;
+  }
+
+  .btn-copiar.copiado {
+    background: #16a34a;
+  }
+</style>
+</head>
+<body>
+
+<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+  <h1>Malla Curricular Licenciatura en Tecnologías e Información</h1>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Escudo_UdeG.svg/1280px-Escudo_UdeG.svg.png" alt="Escudo UdeG" style="height: 100px; width: auto; margin-left: 2rem; flex-shrink: 0;">
+</div>
+
+<div class="container">
+<table>
+
+<thead>
+<tr>
+    <th>Semestre 1</th>
+    <th>Semestre 2</th>
+    <th>Semestre 3</th>
+    <th>Semestre 4</th>
+    <th>Semestre 5</th>
+    <th>Semestre 6</th>
+    <th>Semestre 7</th>
+    <th>Semestre 8</th>
+</tr>
+</thead>
+
+<tbody>
+
+<!-- FILA 1 -->
+<tr>
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7713</div>
+        <div class="nombre">CONTEXTUALIZACIÓN DE LAS TECNOLOGÍAS DE INFORMACIÓN Y LA COMUNICACIÓN</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7722</div>
+        <div class="nombre">PROGRAMACIÓN ESTRUCTURADA</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7715</div>
+        <div class="nombre">ESTRUCTURACIÓN DE DATOS</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7719</div>
+        <div class="nombre">INGENIERÍA DE SOFTWARE</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7721</div>
+        <div class="nombre">PROBLEMATIZACIÓN DE LA SOCIEDAD DE LA INFORMACIÓN</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7712</div>
+        <div class="nombre">CONCEPTUALIZACIÓN DE SISTEMAS DE INFORMACIÓN</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7716</div>
+        <div class="nombre">FUNDAMENTOS DE ELEMENTOS MULTIMEDIA</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7717</div>
+        <div class="nombre">GESTIÓN DE INFRAESTRUCTURA INFORMÁTICA</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+</tr>
+
+<!-- FILA 2 -->
+<tr>
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7714</div>
+        <div class="nombre">DESARROLLO DEL PENSAMIENTO COMPUTACIONAL</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7718</div>
+        <div class="nombre">IMPLANTACIÓN DE PROYECTOS DE TECNOLOGÍAS E INFORMACIÓN</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7729</div>
+        <div class="nombre">DISEÑO DE APLICACIONES</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7727</div>
+        <div class="nombre">CONSTRUCCIÓN DE INTERFACES GRÁFICAS</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7730</div>
+        <div class="nombre">DISEÑO DE ARQUITECTURA DE SISTEMAS DE INFORMACIÓN</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7724</div>
+        <div class="nombre">DISEÑO E IMPLEMENTACIÓN DE REDES</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7726</div>
+        <div class="nombre">ANIMACIÓN DIGITAL</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7739</div>
+        <div class="nombre">PRODUCCIÓN DE MULTIMEDIA DIGITAL</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+</tr>
+
+<!-- FILA 3 -->
+<tr>
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7711</div>
+        <div class="nombre">CONCEPTUALIZACIÓN DE LA ADMINISTRACIÓN DE PROYECTOS</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7737</div>
+        <div class="nombre">INTEGRACIÓN Y EVALUACIÓN DE SISTEMAS DE INFORMACIÓN</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7731</div>
+        <div class="nombre">DISEÑO DE INTERFACES DE INTERACCIONES HUMANO-COMPUTADORA</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7723</div>
+        <div class="nombre">PROGRAMACION ORIENTADA A OBJETOS</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7741</div>
+        <div class="nombre">PROGRAMA POR INTEGRACIÓN DE COMPONENTES</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7725</div>
+        <div class="nombre">ANÁLISIS DE INFORMACIÓN Y MINERÍA DE DATOS PARA TOMA DE DECISIONES</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7733</div>
+        <div class="nombre">DISEÑO DE PROYECTOS DE CABLEADO ESTRUCTURADO</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7734</div>
+        <div class="nombre">DISEÑO, DESARROLLO E INTEGRACIÓN DE APLICACIONES WEB</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+</tr>
+
+<!-- FILA 4 -->
+<tr>
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7728</div>
+        <div class="nombre">DIAGNOSTICO DE NECESIDADES DE TECNOLOGÍAS DE INFORMACIÓN Y COMUNICACIÓN</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fe">
+    <div class="materia">
+        <div class="clave">I7743</div>
+        <div class="nombre">PROYECTO II</div>
+        <div class="creditos">12 CR</div>
+    </div>
+</td>
+
+<td class="fe">
+    <div class="materia">
+        <div class="clave">I7744</div>
+        <div class="nombre">PROYECTO III</div>
+        <div class="creditos">12 CR</div>
+    </div>
+</td>
+
+<td class="fe">
+    <div class="materia">
+        <div class="clave">I7745</div>
+        <div class="nombre">PROYECTO IV</div>
+        <div class="creditos">12 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7732</div>
+        <div class="nombre">DISEÑO E IMPLEMENTACIÓN DE BASES DE DATOS</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7735</div>
+        <div class="nombre">GESTIÓN DE RIESGOS DE SISTEMAS</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fe">
+    <div class="materia">
+        <div class="clave">I7748</div>
+        <div class="nombre">PROYECTO VII</div>
+        <div class="creditos">12 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7736</div>
+        <div class="nombre">GESTION DE SEGURIDAD INFORMATICA</div>
+        <div class="creditos">10 CR</div>
+    </div>
+</td>
+</tr>
+
+<!-- FILA 5 -->
+<tr>
+<td class="fe">
+    <div class="materia">
+        <div class="clave">I7742</div>
+        <div class="nombre">PROYECTO I</div>
+        <div class="creditos">12 CR</div>
+    </div>
+</td>
+
+<td></td>
+
+<td class="fbc">
+    <div class="materia">
+        <div class="clave">I7720</div>
+        <div class="nombre">INGLÉS</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="foa">
+    <div class="materia">
+        <div class="clave">.</div>
+        <div class="nombre">OPTATIVA ABIERTA</div>
+        <div class="creditos">7 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7738</div>
+        <div class="nombre">MANTENIMIENTO DE SISTEMAS DE INFORMACIÓN</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fe">
+    <div class="materia">
+        <div class="clave">I7747</div>
+        <div class="nombre">PROYECTO VI</div>
+        <div class="creditos">12 CR</div>
+    </div>
+</td>
+
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">I7740</div>
+        <div class="nombre">WEB DINAMICA</div>
+        <div class="creditos">8 CR</div>
+    </div>
+</td>
+
+<td class="fe">
+    <div class="materia">
+        <div class="clave">I7749</div>
+        <div class="nombre">PROYECTO VIII</div>
+        <div class="creditos">12 CR</div>
+    </div>
+</td>
+</tr>
+
+<!-- FILA 6 -->
+<tr>
+<td class="fbp">
+    <div class="materia">
+        <div class="clave">V2455</div>
+        <div class="nombre">ANÁLISIS DE PROBLEMAS GLOBALES DEL SIGLO XXI</div>
+    </div>
+</td>
+<td></td>
+<td></td>
+<td></td>
+<td class="fe">
+    <div class="materia">
+        <div class="clave">I7746</div>
+        <div class="nombre">PROYECTO V</div>
+        <div class="creditos">12 CR</div>
+    </div>
+</td>
+<td class="foa">
+    <div class="materia">
+        <div class="clave">.</div>
+        <div class="nombre">OPTATIVA ABIERTA</div>
+        <div class="creditos">7 CR</div>
+    </div>
+</td>
+<td class="foa">
+    <div class="materia">
+        <div class="clave">.</div>
+        <div class="nombre">OPTATIVA ABIERTA</div>
+        <div class="creditos">7 CR</div>
+    </div>
+</td>
+<td></td>
+</tr>
+
+<!-- FILA 7 -->
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td class="foa">
+    <div class="materia">
+        <div class="clave">.</div>
+        <div class="nombre">OPTATIVA ABIERTA</div>
+        <div class="creditos">7 CR</div>
+    </div>
+</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+<div class="leyenda">
+  <div class="leyenda-left">
+    <h2>Optativas</h2>
+    <p>Las materias marcadas como <strong>OPTATIVA ABIERTA</strong> se pueden elegir de entre las siguientes opciones (haz clic en cualquiera para ver su NRC):</p>
+    <p class="optativa-item" data-clave="I7754" data-nombre="Seminario I. Ciberseguridad">I7754 Seminario I. Ciberseguridad</p>
+    <p class="optativa-item" data-clave="I7755" data-nombre="Seminario II. Fundamentos de la computación">I7755 Seminario II. Fundamentos de la computación</p>
+    <p class="optativa-item" data-clave="I7758" data-nombre="Taller I. Tecnologías de virtualización">I7758 Taller I. Tecnologías de virtualización</p>
+    <p class="optativa-item" data-clave="I7759" data-nombre="Taller II. Edición fotográfica digital">I7759 Taller II. Edición fotográfica digital</p>
+    <p class="optativa-item" data-clave="I7760" data-nombre="Taller III. Gamificación">I7760 Taller III. Gamificación</p>
+    <p class="optativa-item" data-clave="I7751-LAB1" data-clave-visible="I7751" data-nombre="Laboratorio I. Aplicación de técnicas de comunicación asertiva">I7751 Laboratorio I. Aplicación de técnicas de comunicación asertiva</p>
+    <p class="optativa-item" data-clave="I7751-LAB2" data-clave-visible="I7751" data-nombre="Laboratorio II. Emprendedores I">I7751 Laboratorio II. Emprendedores I</p>
+    <p class="optativa-item" data-clave="I7752" data-nombre="Laboratorio III. Fundamentos de internet de las cosas">I7752 Laboratorio III. Fundamentos de internet de las cosas</p>
+    <p class="optativa-item" data-clave="I7753" data-nombre="Laboratorio IV. Comercio Electrónico">I7753 Laboratorio IV. Comercio Electrónico</p>
+  </div>
+
+  <div class="leyenda-right">
+    <h2>Áreas de formación</h2>
+    <ul>
+      <li><span class="fbc"></span> Formación básica común</li>
+      <li><span class="fbp"></span> Formación básica particular</li>
+      <li><span class="fe"></span> Formación especializante</li>
+      <li><span class="foa"></span> Formación optativa abierta</li>
+    </ul>
+    <p><strong>404 créditos totales</strong></p>
+  </div>
+</div>
+
+<!-- Cuadro emergente (Modal) -->
+<div id="modalNRC" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <div class="modal-contenido">
+    <button class="modal-cerrar" id="btnCerrarModal" aria-label="Cerrar">&times;</button>
+    <div id="modalClave" class="modal-clave"></div>
+    <h2 id="modalTitulo"></h2>
+    <p class="modal-subtitulo">NRCs disponibles:</p>
+    <ul id="listaNRC"></ul>
+  </div>
+</div>
+
+<script>
+  // Edita aquí los NRCs de cada materia.
+  // Para agregar varios NRCs a una misma materia, sepáralos con comas:
+  // "I7713": ["182401", "182402"]
+  const nrcsPorMateria = {
+    // FILA 1
+    "I7713": ["182401"],
+    "I7722": ["182402"],
+    "I7715": ["182403"],
+    "I7719": ["182404"],
+    "I7721": ["182405"],
+    "I7712": ["182406"],
+    "I7716": ["182407"],
+    "I7717": ["182408"],
+
+    // FILA 2
+    "I7714": ["182409"],
+    "I7718": ["182410"],
+    "I7729": ["182411"],
+    "I7727": ["182412"],
+    "I7730": ["182413"],
+    "I7724": ["182414"],
+    "I7726": ["182415"],
+    "I7739": ["182416"],
+
+    // FILA 3
+    "I7711": ["182417"],
+    "I7737": ["182418"],
+    "I7731": ["182419"],
+    "I7723": ["182420"],
+    "I7741": ["182421"],
+    "I7725": ["182422"],
+    "I7733": ["182423"],
+    "I7734": ["182424"],
+
+    // FILA 4
+    "I7728": ["182425"],
+    "I7743": ["182426"],
+    "I7744": ["182427"],
+    "I7745": ["182428"],
+    "I7732": ["182429"],
+    "I7735": ["182430"],
+    "I7748": ["182431"],
+    "I7736": ["182432"],
+
+    // FILA 5
+    "I7742": ["182433"],
+    "I7720": ["182434"],
+    "I7738": ["182435"],
+    "I7747": ["182436"],
+    "I7740": ["182437"],
+    "I7749": ["182438"],
+
+    // FILA 6
+    "V2455": ["182439"],
+    "I7746": ["182440"],
+
+    // OPTATIVAS
+    "I7754": ["182441"],
+    "I7755": ["182442"],
+    "I7758": ["182443"],
+    "I7759": ["182444"],
+    "I7760": ["182445"],
+    "I7751-LAB1": ["182446"],
+    "I7751-LAB2": ["182447"],
+    "I7752": ["182448"],
+    "I7753": ["182449"]
+  };
+
+  const modal = document.getElementById('modalNRC');
+  const modalClave = document.getElementById('modalClave');
+  const modalTitulo = document.getElementById('modalTitulo');
+  const listaNRC = document.getElementById('listaNRC');
+  const btnCerrarModal = document.getElementById('btnCerrarModal');
+
+  function abrirModalNRC(claveLookup, claveVisible, nombre) {
+    modalClave.textContent = claveVisible || 'OPTATIVA';
+    modalTitulo.textContent = nombre;
+    listaNRC.innerHTML = '';
+
+    if (claveLookup === '.') {
+      listaNRC.innerHTML =
+        '<li class="sin-nrc">Selecciona una de las materias en la sección <strong>Optativas</strong> de la parte inferior para consultar su NRC.</li>';
+    } else {
+      const nrcs = nrcsPorMateria[claveLookup] || [];
+
+      if (nrcs.length === 0) {
+        listaNRC.innerHTML =
+          '<li class="sin-nrc">No hay NRCs registrados para esta materia.</li>';
+      } else {
+        nrcs.forEach((nrc) => {
+          const li = document.createElement('li');
+
+          const texto = document.createElement('span');
+          texto.textContent = `NRC: ${nrc}`;
+
+          const btnCopiar = document.createElement('button');
+          btnCopiar.type = 'button';
+          btnCopiar.className = 'btn-copiar';
+          btnCopiar.textContent = 'Copiar';
+          btnCopiar.addEventListener('click', () => {
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(nrc);
+            }
+            btnCopiar.textContent = '¡Copiado!';
+            btnCopiar.classList.add('copiado');
+            setTimeout(() => {
+              btnCopiar.textContent = 'Copiar';
+              btnCopiar.classList.remove('copiado');
+            }, 1500);
+          });
+
+          li.appendChild(texto);
+          li.appendChild(btnCopiar);
+          listaNRC.appendChild(li);
+        });
+      }
+    }
+
+    modal.classList.add('activo');
+  }
+
+  function cerrarModal() {
+    modal.classList.remove('activo');
+  }
+
+  // Asigna automáticamente el clic a todas las celdas con materia en la tabla
+  document.querySelectorAll('td .materia').forEach((materiaDiv) => {
+    const celda = materiaDiv.closest('td');
+    celda.addEventListener('click', () => {
+      const clave = materiaDiv.querySelector('.clave').textContent.trim();
+      const nombre = materiaDiv.querySelector('.nombre').textContent.trim();
+      const claveVisible = clave === '.' ? 'OPTATIVA' : clave;
+      abrirModalNRC(clave, claveVisible, nombre);
+    });
+  });
+
+  // Asigna el clic a la lista de optativas
+  document.querySelectorAll('.optativa-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      const claveLookup = item.dataset.clave;
+      const claveVisible = item.dataset.claveVisible || claveLookup;
+      const nombre = item.dataset.nombre;
+      abrirModalNRC(claveLookup, claveVisible, nombre);
+    });
+  });
+
+  btnCerrarModal.addEventListener('click', cerrarModal);
+
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      cerrarModal();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      cerrarModal();
+    }
+  });
+</script>
+
+</body>
+</html>
