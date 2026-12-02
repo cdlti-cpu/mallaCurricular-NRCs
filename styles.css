@@ -77,7 +77,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  min-width: 900px;
+  min-width: 1150px;
 }
 
 thead th {
@@ -99,6 +99,7 @@ thead th:last-child {
 
 tbody tr {
   border-bottom: 1px solid var(--border-cell);
+  height: 1px;
 }
 
 tbody tr:last-child {
@@ -109,6 +110,7 @@ tbody td {
   padding: 6px;
   vertical-align: top;
   border-right: 1px solid var(--border-cell);
+  height: 100%;
 }
 
 tbody td:last-child {
@@ -122,8 +124,8 @@ tbody td:empty {
 .materia {
   border-radius: var(--radius);
   padding: 0.8rem 0.65rem;
-  min-height: 140px;
-  height: 140px;
+  min-height: 190px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -153,6 +155,9 @@ td:hover .materia {
   font-size: 0.72rem;
   font-weight: 400;
   line-height: 1.35;
+  width: 100%;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .creditos {
@@ -233,10 +238,9 @@ td.foa .materia {
 
 .leyenda-left p {
   font-size: 0.82rem;
-  color: var(--text-secondary);
+  color: #1a3a5c;
   padding: 0.25rem 0;
   line-height: 1.4;
-  color: #1a3a5c;
   cursor: pointer;
 }
 
@@ -391,7 +395,7 @@ td.foa .materia {
   font-weight: 700;
   line-height: 1.35;
   margin: 0.75rem 0 1rem;
-  color: rgb(12, 20, 39); /* 30, 58, 138 */
+  color: rgb(12, 20, 39);
   padding-right: 20px;
 }
 
@@ -399,23 +403,59 @@ td.foa .materia {
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 700;
-  color: rgb(83, 96, 115); /* 37, 99, 235 */
+  color: rgb(83, 96, 115);
   margin-bottom: 0.6rem;
 }
 
 #listaNRC {
   list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 174px; /* Muestra exactamente 3 NRCs; del 4.º en adelante activa scroll vertical */
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+
+  /* Scrollbar limpio en Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+/* Mantiene el alto de 3 NRCs en todas las optativas aunque tengan menos */
+.modal-contenido:has(.modal-clave.foa) #listaNRC {
+  min-height: 174px;
+}
+
+/* Scrollbar limpio en Chrome, Edge y Safari */
+#listaNRC::-webkit-scrollbar {
+  width: 6px;
+}
+
+#listaNRC::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#listaNRC::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 999px;
+}
+
+#listaNRC::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
 }
 
 #listaNRC li {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
+  height: 52px;
+  margin-bottom: 0;
   font-family: var(--font-body);
   background: rgb(241, 245, 249);
   border: 1px solid rgb(53, 61, 73);
-  padding: 0.65rem 0.9rem;
-  margin-bottom: 0.5rem;
+  padding: 0 0.9rem;
   border-radius: var(--radius);
   font-weight: 700;
   font-size: 0.9rem;
@@ -424,9 +464,11 @@ td.foa .materia {
 
 #listaNRC li.sin-nrc {
   display: block;
+  height: auto;
+  padding: 0.75rem 0.9rem;
   font-weight: 400;
   font-size: 0.85rem;
-  background: rgb(241, 245, 249); /* 239, 246, 255 */
+  background: rgb(241, 245, 249);
   color: rgb(12, 20, 39);
   line-height: 1.4;
 }
