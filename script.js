@@ -223,28 +223,8 @@ const nrcsPorMateria = {
   // FILA 6
   "V2455": [
     { nrc: "213468", profesor: "EDUARDO MENDEZ PALOS" },
-    { nrc: "213469", profesor: "LUIS ANTONIO MEDELLIN SERNA" },
-    { nrc: "213470", profesor: "JORGE FAUSTO HERNANDEZ ANDRADE" },
-    { nrc: "213471", profesor: "JOSE RUBEN MALDONADO MERCADO" },
-    { nrc: "213472", profesor: "JOSE RUBEN MALDONADO MERCADO" },
-    { nrc: "213473", profesor: "ADRIANA PEÑA PEREZ NEGRON" },
-    { nrc: "213474", profesor: "ALMA YOLANDA ALANIS GARCIA" },
-    { nrc: "213475", profesor: "LUIS ANTONIO MEDELLIN SERNA" },
-    { nrc: "213476", profesor: "JORGE DE JESUS GALVEZ RODRIGUEZ" },
-    { nrc: "213477", profesor: "FERNANDO ABRAHAM FAUSTO MARTINEZ" },
     { nrc: "213478", profesor: "HUGO ABRAHAM VELEZ PEREZ" },
-    { nrc: "213004", profesor: "BLANCA LORENA REYNOSO GOMEZ" },
-    { nrc: "213005", profesor: "GRISELDA PEREZ TORRES" },
-    { nrc: "213006", profesor: "ADRIANA PEÑA PEREZ NEGRON" },
-    { nrc: "213007", profesor: "RAFAEL FRANCO SAPIEN" },
-    { nrc: "213143", profesor: "RUBEN JUAN SEBASTIAN GARCIA SANCHEZ" },
-    { nrc: "216015", profesor: "JORGE DANIEL RIOS ARRAÑAGA" },
-    { nrc: "223221", profesor: "RAUL SNELL CASTRO" },
-    { nrc: "223222", profesor: "ELSA ESTRADA GUZMAN" },
-    { nrc: "223223", profesor: "PATRICIA DEL ROSARIO RETAMOZA VEGA" },
-    { nrc: "223258", profesor: "BERTHA DE LA MORA GONZALEZ" },
-    { nrc: "223259", profesor: "EDUARDO MENDEZ PALOS" },
-    { nrc: "236270", profesor: "PATRICIA DEL ROSARIO RETAMOZA VEGA" }
+    { nrc: "213004", profesor: "BLANCA LORENA REYNOSO GOMEZ" }
   ],
   "I7746": [
     { nrc: "215751", profesor: "CARLOS DE JESUS MARTINEZ CARDOZO" },
