@@ -124,7 +124,6 @@ const nrcsPorMateria = {
   ],
   "I7741": [
     { nrc: "215522", profesor: "CARLOS ALEJANDRO MENDOZA ALVAREZ" },
-    { nrc: "215623", profesor: "HASSEM RUBEN MACIAS BRAMBILA" },
     { nrc: "222715", profesor: "FELIPE SENCION ECHAURI" }
   ],
   "I7725": [
