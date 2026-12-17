@@ -343,7 +343,10 @@ function abrirModalNRC(claveLookup, claveVisible, nombre, area = 'fbc') {
     const nrcs = normalizarNRCs(nrcsPorMateria[claveLookup] || []);
 
     if (nrcs.length === 0) {
-      listaNRC.innerHTML = '<li class="sin-nrc">No hay NRCs registrados para esta materia.</li>';
+      const mensajeSinNRC = (claveLookup === 'I7733')
+        ? 'No fue posible realizar la carga de esta materia en SIIAU dentro del periodo correspondiente; queda pendiente para su registro en la fecha de AGENDA GENERAL.'
+        : 'No hay NRCs registrados para esta materia.';
+      listaNRC.innerHTML = `<li class="sin-nrc">${mensajeSinNRC}</li>`;
     } else {
       nrcs.forEach((item) => listaNRC.appendChild(crearFilaNRC(item)));
     }
